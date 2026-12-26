@@ -43,6 +43,7 @@
 | 04 | [**ForthWing**](#04-forthwing--멀티-벤더-이커머스) | 멀티 벤더 이커머스 마켓플레이스 (Web + API) | 운영 중(주문·결제 테스트모드) |
 | 05 | [**FifthWing**](#05-fifthwing--웹-3d-인테리어-룸플래너-둥지) | 웹 3D 인테리어 룸플래너 "둥지" (Web + API) | 운영 중 |
 | 06 | [**GpuStation · 집중 트래커**](#06-gpustation--집중-트래커) | 원격 GPU PC 제어·모니터링 대시보드 + ESP32-CAM·로컬 VLM 집중 모니터 (Web + API + Python) | 운영 중 |
+| 07 | [**SeventhWing**](#07-seventhwing--판금-공장-한-줄-mes) | 주문부터 완료까지 따라가는 판금 MES와 3D 공장 (Web) | 로컬 실행 |
 
 ---
 
@@ -276,6 +277,29 @@ Turborepo + pnpm 워크스페이스 기반 모노레포의 첫 번째 앱으로,
 
 ---
 
+## 07. SeventhWing — 판금 공장 한 줄 MES
+
+> 주문이 들어오면 철판에 부품을 배치하고, 작업지시를 만들어, 절단·절곡·용접을 거쳐 완료까지 따라가는 판금 MES. 가상 데이터로 만들었고 로컬에서만 실행합니다. 상세: [기획서](./docs/seventh-sheet-matching-plan.md)
+
+| App | 설명 | 기술 스택 |
+|-----|------|-----------|
+| [**SeventhWing**](./apps/07-01-SeventhWing) | 주문·배치, 현장 작업, 3D 공장 (화면과 서버를 한 앱에) | Next.js 15, Prisma, PostgreSQL, React Three Fiber |
+
+<p align="center">
+  <img src="projects/images/DoyoWorld/seventh/01-nesting.png" alt="철판 배치" width="45%">
+  <img src="projects/images/DoyoWorld/seventh/02-factory-3d.png" alt="3D 공장" width="45%">
+  <br>
+  <em>여러 주문이 섞인 철판 배치 / 작업 기록을 재생하는 3D 공장</em>
+</p>
+
+**핵심 기능 / 기술 하이라이트**
+- **주문을 잃지 않는 철판 배치** — 재질·두께가 같은 부품을 여러 주문에서 모아 배치하고, 부품마다 주문번호가 끝까지 따라갑니다. 부품은 감싸는 네모로 계산하는 간이 배치입니다.
+- **기록에서 계산하는 상태** — 시작·완료·불량을 기록으로만 쌓고 진행률, 대기 수량, 다시 만들 수량을 거기서 계산합니다. 앞 공정의 양품 수량만큼만 다음 공정을 시작할 수 있습니다.
+- **같은 기록을 재생하는 3D** — 3D의 공정별 부품 수가 작업 화면의 수량과 모든 시점에서 같은지 테스트합니다. 놓인 자리와 이동은 연출입니다.
+- **동시 작업 방지** — 두 화면에서 같은 철판을 동시에 시작해도 하나만 기록됩니다.
+
+---
+
 ## Shared Packages
 
 | 패키지 | 설명 |
@@ -337,7 +361,8 @@ DoyoWorld/
 │   ├── 05-02-FifthWind/       # 3D 룸플래너 API (NestJS + Prisma)
 │   ├── 06-01-GpuStationFrontend/  # 원격 GPU 대시보드 + 집중 시계판 (Next.js)
 │   ├── 06-02-GpuStationBackend/   # MQTT 중계 API + 익산 에이전트 (NestJS, Python)
-│   └── 06-03-FocusVisionBackend/  # 카메라 수신·로컬 VLM 추론·저장 + ESP32-CAM 펌웨어 (Python uv)
+│   ├── 06-03-FocusVisionBackend/  # 카메라 수신·로컬 VLM 추론·저장 + ESP32-CAM 펌웨어 (Python uv)
+│   └── 07-01-SeventhWing/     # 판금 공장 한 줄 MES + 3D 공장 (Next.js + Prisma + React Three Fiber)
 ├── packages/
 │   ├── eslint-config/         # 공유 ESLint 설정
 │   ├── typescript-config/     # 공유 TypeScript 설정
@@ -365,6 +390,7 @@ pnpm --filter fifth-wing dev     # 05 FifthWing (둥지 3D 룸플래너)
 pnpm --filter fifth-wind dev     # 05 FifthWind (둥지 API)
 pnpm --filter gpustation-frontend dev  # 06 GpuStation 대시보드
 pnpm --filter gpustation-backend dev   # 06 GpuStation API
+pnpm seventh                     # 07 SeventhWing (Docker 필요, http://localhost:3007)
 
 # 06-03 FocusVisionBackend (Python, pnpm 밖)
 cd apps/06-03-FocusVisionBackend && uv sync && uv run pytest
